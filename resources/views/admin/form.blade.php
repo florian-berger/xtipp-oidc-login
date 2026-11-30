@@ -86,6 +86,13 @@
                     <input type="checkbox" name="active" value="1" @checked(old('active', $oidcProvider->active))> {{ trans('oidc::ui.admin.form.active') }}
                 </label>
             </div>
+            <div class="mt-3">
+                <label>
+                    <input type="hidden" name="auto_approve" value="0">
+                    <input type="checkbox" name="auto_approve" value="1" @checked(old('auto_approve', $oidcProvider->auto_approve))> {{ trans('oidc::ui.admin.form.auto_approve') }}
+                </label>
+                <p class="text-sm text-gray-500">{{ trans('oidc::ui.admin.form.auto_approve_help') }}</p>
+            </div>
 
             <div class="mt-8">
                 <h2 class="font-bold" style="font-size: 1.125rem; line-height: 1.75rem;">{{ trans('oidc::ui.admin.form.appearance') }}</h2>

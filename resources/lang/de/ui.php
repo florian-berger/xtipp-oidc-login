@@ -17,6 +17,11 @@ return [
         'already_linked_elsewhere'  => 'Dieses :provider-Konto ist bereits mit einem anderen Konto auf dieser Seite verknüpft.',
         'disconnected'              => 'Die Verknüpfung wurde aufgehoben.',
         'registration_disabled'     => 'Die Registrierung neuer Konten ist derzeit deaktiviert.',
+        'registered_active'         => 'Die Registrierung war erfolgreich, herzlich willkommen!',
+    ],
+
+    'mail' => [
+        'welcome_active' => 'dein Konto ist bereits freigeschaltet, du kannst also sofort mittippen. Viel Spaß!',
     ],
 
     'login' => [
@@ -111,6 +116,8 @@ return [
             'extra_authorize_params'      => 'Zusätzliche Authorize-Parameter (optional, als JSON-Objekt)',
             'extra_authorize_params_help' => 'Wird an die Login-URL des Anbieters angehängt. Z.B. für Twitch: {"claims": "{\"id_token\":{\"email\":null,\"email_verified\":null}}"}',
             'active'                      => 'Aktiv',
+            'auto_approve'                => 'Neue Registrierungen automatisch freischalten',
+            'auto_approve_help'           => 'Neue Konten über diesen Anbieter sind sofort aktiv und werden direkt angemeldet, ohne Freischaltung und ohne Benachrichtigung der Admins. Nur für Anbieter einschalten, bei denen sich ausschließlich vertrauenswürdige Personen anmelden können (z.B. eigenes Keycloak oder Authentik), nicht für Anbieter wie Discord oder Google.',
             'create'                      => 'Anbieter anlegen',
             'save'                        => 'Änderungen speichern',
         ],

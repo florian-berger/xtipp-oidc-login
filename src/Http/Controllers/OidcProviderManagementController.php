@@ -80,10 +80,11 @@ class OidcProviderManagementController extends Controller {
         $request->validate($this->validationRules($request));
 
         $provider = new OidcProvider();
-        $provider->fill($request->except(['client_secret', 'extra_authorize_params', 'active']));
+        $provider->fill($request->except(['client_secret', 'extra_authorize_params', 'active', 'auto_approve']));
         $provider->client_secret          = $request->input('client_secret');
         $provider->extra_authorize_params = $this->decodeExtraAuthorizeParams($request);
         $provider->active                 = $request->boolean('active');
+        $provider->auto_approve           = $request->boolean('auto_approve');
         $provider->save();
 
         session()->flash('message-success', trans('oidc::ui.admin.success.create'));
@@ -115,7 +116,7 @@ class OidcProviderManagementController extends Controller {
 
         $request->validate($this->validationRules($request, $provider->id));
 
-        $provider->fill($request->except(['client_secret', 'extra_authorize_params', 'active']));
+        $provider->fill($request->except(['client_secret', 'extra_authorize_params', 'active', 'auto_approve']));
         $provider->extra_authorize_params = $this->decodeExtraAuthorizeParams($request);
 
         // Keep the saved secret if the field is blank
@@ -123,7 +124,8 @@ class OidcProviderManagementController extends Controller {
             $provider->client_secret = $request->input('client_secret');
         }
 
-        $provider->active = $request->boolean('active');
+        $provider->active       = $request->boolean('active');
+        $provider->auto_approve = $request->boolean('auto_approve');
         $provider->save();
 
         // The endpoints may have changed

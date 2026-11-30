@@ -9,11 +9,13 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Mailable;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
+use FlorianBerger\Oidc\Mail\WelcomeActiveMail;
 use FlorianBerger\Oidc\Models\OidcIdentity;
 use FlorianBerger\Oidc\Models\OidcProvider;
 use FlorianBerger\Oidc\Services\DebugLog;
@@ -114,8 +116,11 @@ class OidcCompleteProfileController extends Controller {
             return redirect()->route('login')->with('message-danger', trans('oidc::ui.message.invalid_flow'));
         }
 
+        // Trusted providers (e.g. an own Keycloak) can skip the approval by an admin
+        $autoApprove = $oidcProvider->auto_approve;
+
         $userDataArray = [
-            'active'   => 0,
+            'active'   => $autoApprove ? 1 : 0,
             'email'    => $finalEmail,
             // Random password: The user can set a real one with "forgot password"
             'password' => bcrypt(Str::random(40)),
@@ -175,6 +180,21 @@ class OidcCompleteProfileController extends Controller {
             return $user;
         });
 
+        $request->session()->forget('plugin-oidc.pending');
+
+        if ($autoApprove) {
+            DebugLog::log('registration completed, the account was approved automatically.', $oidcProvider, ['user_id' => $user->id]);
+
+            // No notification of the admins, there is nothing to approve
+            $this->sendMail($user, new WelcomeActiveMail($user));
+
+            // The provider has just verified the user, a second round trip is not needed
+            Auth::guard('web')->login($user);
+            $request->session()->regenerate();
+
+            return redirect('/home')->with('message-success', trans('oidc::ui.message.registered_active'));
+        }
+
         DebugLog::log('registration completed, the account waits for the activation by an admin.', $oidcProvider, ['user_id' => $user->id]);
 
         $this->sendMail($user, new WelcomeMail($user));
@@ -189,7 +209,6 @@ class OidcCompleteProfileController extends Controller {
             $this->sendMail($adminUser, new NewUserMail($user));
         }
 
-        $request->session()->forget('plugin-oidc.pending');
         $request->session()->flash('message-success', trans('messages.register.success'));
 
         return redirect()->route('login');

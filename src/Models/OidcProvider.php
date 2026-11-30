@@ -25,6 +25,7 @@ class OidcProvider extends Model {
         'scopes',
         'extra_authorize_params',
         'active',
+        'auto_approve',
     ];
 
     /**
@@ -35,6 +36,7 @@ class OidcProvider extends Model {
             'client_secret'          => 'encrypted',
             'extra_authorize_params' => 'array',
             'active'                 => 'boolean',
+            'auto_approve'           => 'boolean',
         ];
     }
 
