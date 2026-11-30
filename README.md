@@ -18,6 +18,7 @@ The interface of the plugin is in German, like xTIPP itself.
 - Any number of OIDC providers, managed by administrators in an own admin page: issuer, client ID, client secret, scopes, optional extra authorization parameters, button label, colour and icon (with a live preview).
 - Login and registration with the authorization code flow, with `state` and `nonce`.
 - New accounts are created inactive, exactly like the normal registration of xTIPP. The welcome mail and the notification of the admins are sent as usual, admins must approve new users.
+- Per provider, new registrations can be approved automatically (e.g. for an own Keycloak or Authentik with only trusted users). These accounts are active right away, the user is logged in directly and gets a welcome mail without the approval hint, and the admins are not notified.
 - The login buttons appear on the normal login page of xTIPP, below the username/password form.
 - Menu entries in the admin center (**Konfiguration → OIDC-Anbieter**) and in the profile menu (**Verknüpfte Konten**).
 - Users can connect and disconnect providers on their own page.
@@ -87,6 +88,7 @@ This only works without a click if the authorization flow of the provider in Aut
    - The provider account is already connected: the user is logged in. Inactive accounts are refused.
    - The email address belongs to an existing account: the login is refused with a hint to log in and link the provider under **Verknüpfte Konten** in the profile menu (`/oidc/verknuepfte-konten`).
    - Otherwise, if registration is allowed: the user completes nickname and name (as far as xTIPP asks for them, prefilled from the claims and changeable). The default nickname is the `nickname` claim, then `preferred_username`, then `name`, then the part of the email address before the `@`. An inactive account is created together with the connection. A notification to the admins is sent that there is a new registration.
+     If **Neue Registrierungen automatisch freischalten** is enabled for the provider, the account is created active instead, the user is logged in right away and no notification to the admins is sent.
 
 ## Security
 
